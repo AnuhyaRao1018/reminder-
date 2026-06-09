@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Academic Assistant & Document Manager</title>
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- PDF.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+</head>
+<body>
+
+  <!-- ==================== SETUP WIZARD OVERLAY ==================== -->
+  <div id="setup-wizard-overlay" style="display: none;">
+    <div class="glass-card wizard-card">
+      <div class="wizard-header">
+        <div class="wizard-logo">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3z"/>
+            <path d="M3.18 13.73v4.61c0 .76.62 1.38 1.38 1.38h14.88c.76 0 1.38-.62 1.38-1.38v-4.61L12 18.73l-8.82-5z"/>
+          </svg>
+        </div>
+        <h2 class="wizard-title">Academic Assistant Setup</h2>
+        <p class="wizard-subtitle">Let's configure your academic environment in 3 simple steps</p>
+      </div>
+
+      <!-- Steps Progress -->
+      <div class="wizard-steps">
+        <div class="wizard-step-dot active" id="dot-1">1</div>
+        <div class="wizard-step-dot" id="dot-2">2</div>
+        <div class="wizard-step-dot" id="dot-3">3</div>
+      </div>
+
+      <!-- Step 1: Upload Almanac -->
+      <div class="wizard-step-content active" id="step-1-content">
+        <h3>Step 1: Upload College Almanac</h3>
+        <p class="wizard-subtitle">Contains the master academic calendar for the entire academic year (classwork, mids, and exam durations).</p>
+        
+        <div class="form-group">
+          <label for="wizard-academic-year">Academic Year</label>
+          <select id="wizard-academic-year" class="form-control">
+            <option value="2026-27" selected>2026 - 2027 (Current)</option>
+            <option value="2025-26">2025 - 2026 (Previous)</option>
+            <option value="2027-28">2027 - 2028 (Next)</option>
+          </select>
+        </div>
+
+        <div class="upload-dropzone" id="almanac-dropzone">
+          <input type="file" id="wizard-almanac-file" accept=".pdf" style="display: none;">
+          <div class="upload-icon">
+            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+            </svg>
+          </div>
+          <div class="upload-text">Drag & drop Almanac PDF here, or click to browse</div>
+          <div class="upload-hint">Supported formats: PDF (Max 15MB)</div>
+          
+          <div class="upload-success-indicator" id="almanac-success">
+            <svg viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span class="uploaded-filename">KITSW Almanac.pdf</span>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-primary" id="wizard-next-1" disabled>Continue to Step 2</button>
+        </div>
+      </div>
+
+      <!-- Step 2: Upload Holiday Calendar -->
+      <div class="wizard-step-content" id="step-2-content">
+        <h3>Step 2: Upload General Holiday Calendar</h3>
+        <p class="wizard-subtitle">Contains national, state, and institutional holidays. Used to filter out class days and identify long weekends.</p>
+        
+        <div class="upload-dropzone" id="holiday-dropzone">
+          <input type="file" id="wizard-holiday-file" accept=".pdf" style="display: none;">
+          <div class="upload-icon">
+            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+            </svg>
+          </div>
+          <div class="upload-text">Drag & drop Holiday PDF here, or click to browse</div>
+          <div class="upload-hint">Supported formats: PDF (Max 15MB)</div>
+
+          <div class="upload-success-indicator" id="holiday-success">
+            <svg viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span class="uploaded-filename">General Holidays.pdf</span>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-secondary" id="wizard-prev-2">Back</button>
+          <button class="btn btn-primary" id="wizard-next-2" disabled>Continue to Step 3</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Finish Setup (Profile Setup) -->
+      <div class="wizard-step-content" id="step-3-content">
+        <h3>Step 3: Personalize Your Assistant</h3>
+        <p class="wizard-subtitle">Tell us about yourself so we can tailor the notifications and semester calculations.</p>
+        
+        <div class="form-group">
+          <label for="wizard-username">Full Name</label>
+          <input type="text" id="wizard-username" class="form-control" placeholder="Enter your name" value="Tanuja">
+        </div>
+
+        <div class="form-group">
+          <label for="wizard-email">Email Address</label>
+          <input type="email" id="wizard-email" class="form-control" placeholder="name@college.edu" value="tanuja@kitsw.edu.in">
+        </div>
+
+        <div class="form-group">
+          <label for="wizard-department">Department / Branch</label>
+          <select id="wizard-department" class="form-control">
+            <option value="CSE">Computer Science & Engineering (CSE)</option>
+            <option value="ECE">Electronics & Communication Engineering (ECE)</option>
+            <option value="EEE">Electrical & Electronics Engineering (EEE)</option>
+            <option value="IT">Information Technology (IT)</option>
+            <option value="ME">Mechanical Engineering (ME)</option>
+            <option value="CE">Civil Engineering (CE)</option>
+          </select>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-secondary" id="wizard-prev-3">Back</button>
+          <button class="btn btn-primary" id="wizard-finish">Finish Setup & Enter Dashboard</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==================== MAIN APPLICATION LAYOUT ==================== -->
+  <div id="app-layout">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand">
+          <div class="brand-logo">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3z"/>
+              <path d="M3.18 13.73v4.61c0 .76.62 1.38 1.38 1.38h14.88c.76 0 1.38-.62 1.38-1.38v-4.61L12 18.73l-8.82-5z"/>
+            </svg>
+          </div>
+          <span class="brand-name">AcademicSync</span>
+        </div>
+
+        <nav>
+          <ul class="nav-links">
+            <li class="nav-item active" data-view="dashboard">
+              <a href="#dashboard">
+                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                Dashboard
+              </a>
+            </li>
+            <li class="nav-item" data-view="documents">
+              <a href="#documents">
+                <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+                Documents
+              </a>
+            </li>
+            <li class="nav-item" data-view="calendar-events">
+              <a href="#calendar-events">
+                <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                Calendar Events
+              </a>
+            </li>
+            <li class="nav-item" data-view="settings">
+              <a href="#settings">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+                Settings
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-snippet">
+          <div class="user-avatar" id="sidebar-avatar">T</div>
+          <div class="user-info">
+            <span class="user-name" id="sidebar-username">Loading...</span>
+            <span class="user-dept" id="sidebar-dept">Loading...</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Top Header -->
+      <header class="content-header">
+        <div class="header-title">
+          <h1 id="page-title">Dashboard</h1>
+          <p id="page-subtitle">Welcome back, Academic Assistant is ready.</p>
+        </div>
+        <div class="header-actions">
+          <span id="academic-year-badge" class="event-badge academic" style="padding: 6px 12px; border-radius: 12px; font-weight: 600;">Year: --</span>
+          <button class="btn btn-secondary btn-icon" id="clear-db-btn" title="Reset Database">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 12c0-1.232-.046-2.453-.138-3.662a4.006 4.006 0 00-3.7-3.7 48.656 48.656 0 00-7.324 0 4.006 4.006 0 00-3.7 3.7C4.65 9.547 4.6 10.768 4.6 12s.05 2.453.138 3.662a4.006 4.006 0 003.7 3.7 48.656 48.656 0 007.324 0 4.006 4.006 0 003.7-3.7C19.45 14.453 19.5 13.232 19.5 12z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M18.627 10.373L15 12m0 0l3.627 1.627M15 12l-3.627-1.627M15 12l3.627-1.627" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+
+      <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+      <section class="view-section active" id="view-dashboard">
+        
+        <!-- Stats Widgets -->
+        <div class="stats-grid">
+          <div class="glass-card stat-card">
+            <div class="stat-icon">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-days-left">--</span>
+              <span class="stat-label">Days to Next Milestone</span>
+            </div>
+          </div>
+          <div class="glass-card stat-card">
+            <div class="stat-icon">
+              <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20M4 19.5A2.5 2.5 0 006.5 22H20M4 19.5v-15A2.5 2.5 0 016.5 2M20 2v20"/></svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-active-docs">0 / 2</span>
+              <span class="stat-label">Active Master Docs</span>
+            </div>
+          </div>
+          <div class="glass-card stat-card">
+            <div class="stat-icon">
+              <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-exam-count">0</span>
+              <span class="stat-label">Exam Schedules</span>
+            </div>
+          </div>
+          <div class="glass-card stat-card">
+            <div class="stat-icon">
+              <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-reminders">Active</span>
+              <span class="stat-label">Reminders Status</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard Layout Split -->
+        <div class="dashboard-layout">
+          
+          <!-- Monthly Interactive Calendar -->
+          <div class="glass-card calendar-widget">
+            <div class="calendar-header">
+              <span class="calendar-title" id="calendar-month-year">June 2026</span>
+              <div class="calendar-nav-buttons">
+                <button class="btn btn-secondary btn-icon" id="cal-prev-btn">&lt;</button>
+                <button class="btn btn-secondary btn-icon" id="cal-next-btn">&gt;</button>
+              </div>
+            </div>
+            
+            <div class="calendar-grid-header">
+              <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+            </div>
+            
+            <div class="calendar-days-grid" id="calendar-days-container">
+              <!-- Dynamically rendered days -->
+            </div>
+            
+            <!-- Selected Day detail drawer -->
+            <div class="calendar-day-events-list" id="calendar-selected-day-drawer" style="display: none;">
+              <h4 id="selected-day-label" style="font-size: 0.95rem; margin-bottom: 0.75rem; color: var(--primary);">Events on June 8, 2026:</h4>
+              <div id="selected-day-events-container">
+                <!-- Events for the clicked day list -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Upcoming Events / Timelines -->
+          <div class="glass-card" style="display: flex; flex-direction: column;">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              Upcoming Milestones
+            </div>
+            <div class="upcoming-events-panel" id="upcoming-events-container">
+              <!-- Upcoming events rendered dynamically -->
+              <div class="empty-state">No upcoming academic milestones found. Please upload documents.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ==================== VIEW 2: DOCUMENTS ==================== -->
+      <section class="view-section" id="view-documents">
+        <div class="glass-card">
+          <div class="card-title">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+            Master Academic Documents
+          </div>
+          <p class="wizard-subtitle" style="margin-bottom: 1.5rem;">These files establish the baseline timeline for your academic year. They are stored securely and permanently.</p>
+          
+          <div class="doc-status-grid">
+            
+            <!-- Almanac Card -->
+            <div class="glass-card doc-card" id="doc-card-almanac">
+              <div class="doc-card-header">
+                <div class="doc-icon-container">
+                  <svg viewBox="0 0 24 24"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3z"/></svg>
+                </div>
+                <span class="doc-status-badge missing" id="almanac-status-badge">Missing</span>
+              </div>
+              <div class="doc-meta">
+                <div class="doc-name" id="almanac-display-name">College Almanac (Master)</div>
+                <div class="doc-date" id="almanac-display-date">Not uploaded yet</div>
+              </div>
+              <button class="btn btn-primary" id="doc-replace-almanac-btn">Upload New Almanac</button>
+            </div>
+
+            <!-- Holiday Card -->
+            <div class="glass-card doc-card" id="doc-card-holiday">
+              <div class="doc-card-header">
+                <div class="doc-icon-container">
+                  <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                </div>
+                <span class="doc-status-badge missing" id="holiday-status-badge">Missing</span>
+              </div>
+              <div class="doc-meta">
+                <div class="doc-name" id="holiday-display-name">General Holidays PDF</div>
+                <div class="doc-date" id="holiday-display-date">Not uploaded yet</div>
+              </div>
+              <button class="btn btn-primary" id="doc-replace-holiday-btn">Upload New Holiday Calendar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-title" style="justify-content: space-between; align-items: center; width: 100%;">
+            <span style="display: flex; align-items: center; gap: 0.75rem;">
+              <svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+              Semester Exam Timetables (Dynamic Documents)
+            </span>
+            <button class="btn btn-primary" id="upload-timetable-btn-trigger">
+              + Upload Exam Timetable
+            </button>
+          </div>
+          <p class="wizard-subtitle" style="margin-bottom: 1.5rem;">Upload timetables as they are released during the semester. These schedules will automatically merge with your calendar events.</p>
+          
+          <div class="timetables-list">
+            <div class="table-row header">
+              <div>Timetable Description</div>
+              <div>Upload Date</div>
+              <div class="table-cell-actions">Action</div>
+            </div>
+            <div id="timetables-table-body">
+              <!-- Dynamically populated timetable records -->
+              <div class="empty-state">No exam timetables uploaded yet for this semester.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ==================== VIEW 3: CALENDAR EVENTS ==================== -->
+      <section class="view-section" id="view-calendar-events">
+        <div class="glass-card">
+          <div class="card-title" style="justify-content: space-between; align-items: center;">
+            <span>Extracted Events & Reminders History</span>
+            <div style="display: flex; gap: 0.5rem;">
+              <select id="event-type-filter" class="form-control" style="padding: 0.4rem 1rem; width: 160px; font-size: 0.85rem;">
+                <option value="all">All Events</option>
+                <option value="academic">Academic Milestones</option>
+                <option value="holiday">General Holidays</option>
+                <option value="exam">Exam Schedules</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-top: 1.5rem;">
+            <div class="timetables-list">
+              <div class="table-row header" style="grid-template-columns: 2fr 1fr 1fr 1fr;">
+                <div>Event Title</div>
+                <div>Date (Range)</div>
+                <div>Category</div>
+                <div class="table-cell-actions">Source File</div>
+              </div>
+              <div id="events-list-table-body">
+                <!-- Dynamically populated list of events -->
+                <div class="empty-state">No events available. Please setup and upload documents first.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ==================== VIEW 4: SETTINGS ==================== -->
+      <section class="view-section" id="view-settings">
+        <div class="dashboard-layout">
+          
+          <!-- Left Column - Document management dashboard & Profile -->
+          <div style="display: flex; flex-direction: column; gap: 2rem;">
+            
+            <!-- User profile setting -->
+            <div class="glass-card">
+              <div class="card-title">
+                <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                Personal Profile Settings
+              </div>
+              
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                <div class="form-group">
+                  <label for="settings-username">Full Name</label>
+                  <input type="text" id="settings-username" class="form-control">
+                </div>
+                <div class="form-group">
+                  <label for="settings-email">Email Address</label>
+                  <input type="email" id="settings-email" class="form-control">
+                </div>
+                <div class="form-group">
+                  <label for="settings-department">Branch / Major</label>
+                  <input type="text" id="settings-department" class="form-control">
+                </div>
+                <div class="form-group" style="justify-content: flex-end; margin-bottom: 0;">
+                  <button class="btn btn-primary" id="save-profile-btn" style="width: 100%;">Save Changes</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Document Management Summary -->
+            <div class="glass-card">
+              <div class="card-title">
+                <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+                Document Management Panel
+              </div>
+              
+              <div class="timetables-list" style="margin-bottom: 1.5rem;">
+                <div class="table-row header" style="grid-template-columns: 2fr 1fr 1fr;">
+                  <div>Document Name</div>
+                  <div>Upload Date</div>
+                  <div class="table-cell-actions">Status</div>
+                </div>
+                
+                <!-- Almanac row -->
+                <div class="table-row" style="grid-template-columns: 2fr 1fr 1fr;">
+                  <div style="font-weight: 500;" id="settings-almanac-name">Almanac PDF</div>
+                  <div id="settings-almanac-date">--</div>
+                  <div class="table-cell-actions">
+                    <button class="btn btn-danger btn-icon" id="settings-replace-almanac-trigger" title="Replace Almanac">
+                      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Holiday row -->
+                <div class="table-row" style="grid-template-columns: 2fr 1fr 1fr;">
+                  <div style="font-weight: 500;" id="settings-holiday-name">General Holidays PDF</div>
+                  <div id="settings-holiday-date">--</div>
+                  <div class="table-cell-actions">
+                    <button class="btn btn-danger btn-icon" id="settings-replace-holiday-trigger" title="Replace Holidays">
+                      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column - Notifications & Connections -->
+          <div style="display: flex; flex-direction: column; gap: 2rem;">
+            
+            <!-- Notification Settings -->
+            <div class="glass-card">
+              <div class="card-title">
+                <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+                Notifications & Reminders
+              </div>
+              
+              <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <div>
+                    <div style="font-weight: 500; font-size: 0.95rem;">Enable Email Alerts</div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">Receive summary of upcoming week</div>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="pref-email" checked>
+                    <span class="slider"></span>
+                  </label>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--glass-border); padding-top: 1rem;">
+                  <div>
+                    <div style="font-weight: 500; font-size: 0.95rem;">Exam Countdown Popups</div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">Notify 7 days and 1 day before exams</div>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="pref-popup" checked>
+                    <span class="slider"></span>
+                  </label>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--glass-border); padding-top: 1rem;">
+                  <div>
+                    <div style="font-weight: 500; font-size: 0.95rem;">Holiday Reminders</div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">Alert about holidays & long weekends</div>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="pref-holidays" checked>
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Calendar Integrations -->
+            <div class="glass-card">
+              <div class="card-title">
+                <svg viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8M4 6h16M4 6a2 2 0 012-2h12a2 2 0 012 2M4 6v6h16v-6"/></svg>
+                Calendar Connections
+              </div>
+              
+              <div style="display: flex; flex-direction: column; gap: 1rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1rem; background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border); border-radius: var(--border-radius-md);">
+                  <span style="font-size: 0.9rem; font-weight: 500;">Google Calendar</span>
+                  <button class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;" id="connect-gcal-btn">Connect</button>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1rem; background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border); border-radius: var(--border-radius-md);">
+                  <span style="font-size: 0.9rem; font-weight: 500;">Microsoft Outlook</span>
+                  <button class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;" id="connect-outlook-btn">Connect</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+
+  <!-- ==================== MODALS & DIALOGS OVERLAYS ==================== -->
+
+  <!-- Modal 1: Almanac Replacement Warning -->
+  <div class="modal-overlay" id="almanac-warning-modal">
+    <div class="glass-card modal-container">
+      <div class="modal-header">
+        <h3>Replace Almanac Calendar?</h3>
+        <button class="close-btn" id="close-almanac-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="color: var(--accent-warning); font-weight: 600; margin-bottom: 0.75rem;">⚠️ WARNING:</p>
+        <p>Uploading a new almanac will replace the current academic year data.</p>
+        <p style="margin-top: 0.5rem;">All previously parsed academic milestones will be deleted and recalculated based on the new Almanac document. Are you sure you want to proceed?</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="cancel-almanac-replace">Cancel</button>
+        <button class="btn btn-primary" id="confirm-almanac-replace" style="background: var(--accent-danger);">Proceed & Upload</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Holiday Calendar Replacement Confirmation -->
+  <div class="modal-overlay" id="holiday-confirm-modal">
+    <div class="glass-card modal-container">
+      <div class="modal-header">
+        <h3>Replace Holiday Calendar?</h3>
+        <button class="close-btn" id="close-holiday-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>You are about to upload a new Holiday Calendar.</p>
+        <p style="margin-top: 0.5rem;">This will overwrite the current General Holidays list. All currently marked national and state holidays on the calendar will be updated. Do you wish to continue?</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="cancel-holiday-replace">Cancel</button>
+        <button class="btn btn-primary" id="confirm-holiday-replace">Replace File</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Academic Year Outdated Prompt -->
+  <div class="modal-overlay" id="academic-year-prompt-modal">
+    <div class="glass-card modal-container" style="border-color: var(--accent-warning);">
+      <div class="modal-header">
+        <h3>New Academic Year Detected</h3>
+        <button class="close-btn" id="close-year-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-bottom: 0.75rem;">Your current Almanac belongs to the previous academic year (<span id="outdated-year-label">2025-26</span>).</p>
+        <p>We recommend uploading the new academic year's Almanac to align your calendar with the current schedule.</p>
+        <p style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--text-muted);">You can choose to upload a new Almanac now, or continue using the existing one.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="snooze-year-update">Continue Using Existing</button>
+        <button class="btn btn-primary" id="trigger-year-upload">Upload New Almanac</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Upload Exam Timetable -->
+  <div class="modal-overlay" id="upload-timetable-modal">
+    <div class="glass-card modal-container">
+      <div class="modal-header">
+        <h3>Upload Exam Timetable</h3>
+        <button class="close-btn" id="close-timetable-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="timetable-custom-title">Timetable Name / Semester Description</label>
+          <input type="text" id="timetable-custom-title" class="form-control" placeholder="e.g. Mid-1 Timetable, Semester End Exams">
+        </div>
+        
+        <div class="upload-dropzone" id="timetable-dropzone">
+          <input type="file" id="timetable-file-input" accept=".pdf" style="display: none;">
+          <div class="upload-icon">
+            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+            </svg>
+          </div>
+          <div class="upload-text" id="tt-dropzone-text">Drag & drop PDF here, or click to browse</div>
+          
+          <div class="upload-success-indicator" id="timetable-upload-success">
+            <svg viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span class="uploaded-filename" id="timetable-uploaded-filename">Exam Timetable.pdf</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="cancel-timetable-upload">Cancel</button>
+        <button class="btn btn-primary" id="confirm-timetable-upload" disabled>Upload & Extract</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 5: Day Events Popover Detail -->
+  <div class="modal-overlay" id="day-events-modal">
+    <div class="glass-card modal-container">
+      <div class="modal-header">
+        <h3 id="day-events-modal-title">Events on 12th Aug</h3>
+        <button class="close-btn" id="close-day-events-modal">&times;</button>
+      </div>
+      <div class="modal-body" id="day-events-modal-body" style="max-height: 350px; overflow-y: auto;">
+        <!-- Filled dynamically -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="close-day-events-btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Hidden file selectors for settings pages replacements -->
+  <input type="file" id="settings-almanac-file-input" accept=".pdf" style="display: none;">
+  <input type="file" id="settings-holiday-file-input" accept=".pdf" style="display: none;">
+
+  <!-- Main scripts -->
+  <script src="db.js"></script>
+  <script src="pdf-helper.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
